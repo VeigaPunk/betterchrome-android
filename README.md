@@ -3,7 +3,7 @@
 A small Android web browser: 0.7 MB, no account, no analytics, no Google Play services.
 It is an independent project and is not made by or connected to Google or Chrome.
 
-**[Download the latest APK](https://github.com/VeigaPunk/betterchrome-android/releases/latest)** (Android 10 or newer)
+**[Download BetterChrome 1.0.1](https://github.com/VeigaPunk/betterchrome-android/raw/main/download/betterchrome-browser-1.0.1.apk)** (Android 10 or newer, [checksum](download/betterchrome-browser-1.0.1.apk.sha256))
 
 <img src="screenshots/page.png" width="230" alt="A web page with the address bar at the bottom"> <img src="screenshots/reader.png" width="230" alt="The reader"> <img src="screenshots/color.png" width="230" alt="A picked color in many notations">
 
@@ -28,7 +28,7 @@ Keep **Android System WebView** up to date in the Play Store. It is the web engi
 
 ## Check the download
 
-`sha256sum -c betterchrome-browser-1.0.1.apk.sha256` checks the file. Every release is signed with the same certificate, whose SHA-256 is:
+`sha256sum -c betterchrome-browser-1.0.1.apk.sha256` checks the file. Every version is signed with the same certificate, whose SHA-256 is:
 
 ```
 d9b018a23ea3e9555294030deb70c6bdc00fac460276b70ff4d21e0d029a603f
