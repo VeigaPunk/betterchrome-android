@@ -84,7 +84,7 @@ final class BetterChromeUITests: XCTestCase {
         launch()
         go(site)
         // The page counts visits in its own storage, which outlives a test.
-        let visit = see("Visit number ", 120).label
+        let visit = see("number ", 120).label
         let before = Int(visit.split(separator: " ").last ?? "") ?? 0
         button("Reload").tap()
         see("number \(before + 1)")
@@ -126,7 +126,7 @@ final class BetterChromeUITests: XCTestCase {
         menu("Inspect a font")
         let text = app.otherElements["textpicker"]
         XCTAssertTrue(text.waitForExistence(timeout: 10))
-        text.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.35)).tap()
+        text.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.27)).tap()
         shot("20-tapped")
         see("Contrast")
         see("AA")
