@@ -371,7 +371,7 @@ private struct InspectorView: UIViewRepresentable {
 
     @MainActor
     final class Files: NSObject, WKURLSchemeHandler, WKNavigationDelegate {
-        private static let types = ["html": "text/html", "js": "text/javascript", "css": "text/css", "woff2": "font/woff2"]
+        private static let types = ["html": "text/html", "js": "text/javascript", "mjs": "text/javascript", "css": "text/css", "woff2": "font/woff2"]
         let call: String
         init(_ call: String) { self.call = call }
 
