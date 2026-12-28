@@ -118,6 +118,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         w.uiDelegate = self
         w.allowsBackForwardNavigationGestures = true
         w.isFindInteractionEnabled = true
+        // The app's color until the first page is there. After that a page without colors gets the white it was written for.
         w.isOpaque = false
         w.backgroundColor = UIColor(Look.ground)
         w.accessibilityIdentifier = "page"
@@ -287,9 +288,9 @@ extension Tab: WKNavigationDelegate {
         browser.downloads.take(d)
     }
 
-    func webView(_ w: WKWebView, didStartProvisionalNavigation _: WKNavigation!) { notice = nil }
-
     func webView(_ w: WKWebView, didCommit _: WKNavigation!) {
+        notice = nil
+        w.isOpaque = true
         upgradedFrom = nil
         resetBlocked()
         title = ""

@@ -83,9 +83,11 @@ final class BetterChromeUITests: XCTestCase {
     func test2TabsAndBurners() {
         launch()
         go(site)
-        see("number 1", 120)
+        // The page counts visits in its own storage, which outlives a test.
+        let visit = see("Visit number ", 120).label
+        let before = Int(visit.split(separator: " ").last ?? "") ?? 0
         button("Reload").tap()
-        see("number 2")
+        see("number \(before + 1)")
         // Click identifiers go, everything else stays.
         app.links["The article"].tap()
         see("Opened as ?page=2")
@@ -125,6 +127,7 @@ final class BetterChromeUITests: XCTestCase {
         let text = app.otherElements["textpicker"]
         XCTAssertTrue(text.waitForExistence(timeout: 10))
         text.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.35)).tap()
+        shot("20-tapped")
         see("Contrast")
         see("AA")
         shot("21-font")
@@ -144,7 +147,7 @@ final class BetterChromeUITests: XCTestCase {
     func test4Failures() {
         launch()
         shot("30-ready")
-        go("http://localhost:1/")
+        go("http://localhost:8766/")
         see("Page not loaded", 120)
         shot("31-failed")
         menu("Settings")

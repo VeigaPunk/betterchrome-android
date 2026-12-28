@@ -209,8 +209,12 @@ final class Browser: NSObject, ObservableObject {
     func font(at x: CGFloat, _ y: CGFloat) {
         pick = nil
         Task {
-            let found = try? await active.page?.callAsyncJavaScript("return (\(script("font-at.js")))(x, y)", arguments: ["x": x, "y": y], in: nil, contentWorld: .world(name: "app"))
-            if let json = found as? String { show(.font(json)) } else { say("No text there") }
+            do {
+                let found = try await active.page?.callAsyncJavaScript("return (\(script("font-at.js")))(x, y)", arguments: ["x": x, "y": y], in: nil, contentWorld: .world(name: "app"))
+                if let json = found as? String { show(.font(json)) } else { say("No text there") }
+            } catch {
+                say("This page can't be read: " + ((error as NSError).userInfo["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription))
+            }
         }
     }
 
