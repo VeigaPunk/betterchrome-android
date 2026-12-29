@@ -1,0 +1,9 @@
+{
+  "tag": "v1.0.1",
+  "title": "BetterChrome 1.0.1",
+  "file": "betterchrome-1.0.1.ipa",
+  "run": 52419441119,
+  "artifact": "betterchrome-ipa",
+  "sha256": "5f1aa7c0bcb15b52bf4f50a2244bf9b06bb49c6b2b492bbc679c9b231748c1ae",
+  "notes": "## iPhone\n\n`betterchrome-1.0.1.ipa` is the iPhone and iPad version, for iOS 17.0 or later. Install it with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.\n\nSHA-256: `5f1aa7c0bcb15b52bf4f50a2244bf9b06bb49c6b2b492bbc679c9b231748c1ae`\n"
+}

@@ -1,0 +1,21 @@
+@font-face { font-family: "BC Mono"; src: url("mono.woff2") format("woff2"); }
+:root { color-scheme: light; --ground: #fff; --text: #15171c; --muted: #5f6679; --line: #dadde4; --rose: #c2184e; --ok: #13704a; --bad: #b3261e; }
+:root.dark { color-scheme: dark; --ground: #161921; --text: #e8eaf0; --muted: #8d95a8; --line: #323848; --rose: #ff5c8a; --ok: #5fe0a4; --bad: #ff6b6b; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 18px 16px 40px; background: var(--ground); color: var(--text); font: 14px/1.45 "BC Mono", monospace; font-variant-ligatures: none; }
+h1 { font-size: 20px; margin: 0 0 4px; font-weight: 400; overflow-wrap: anywhere; }
+h2 { font-size: 12px; font-weight: 400; color: var(--muted); margin: 22px 0 4px; }
+p { margin: 0; color: var(--muted); }
+.head { display: flex; gap: 14px; align-items: center; }
+.swatch { flex: none; width: 56px; height: 56px; border-radius: 8px; border: 1px solid var(--line); }
+.sample { padding: 14px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 14px; overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; background: none; border: 0; }
+.row { display: flex; width: 100%; gap: 12px; padding: 10px 0; min-height: 44px; text-align: start; align-items: baseline; border-bottom: 1px solid var(--line); }
+.row span { flex: 0 0 36%; color: var(--muted); font-size: 12px; }
+.row code { flex: 1; font: inherit; overflow-wrap: anywhere; white-space: pre-wrap; }
+.row.copied code { color: var(--rose); }
+.picks { display: flex; gap: 8px; padding: 5px 5px 11px; flex-wrap: wrap; }
+.picks button { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line); }
+.picks button[aria-pressed=true] { outline: 2px solid var(--rose); outline-offset: 2px; }
+.pass { color: var(--ok); }
+.fail { color: var(--bad); }

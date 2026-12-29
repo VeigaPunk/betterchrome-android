@@ -36,6 +36,10 @@ d9b018a23ea3e9555294030deb70c6bdc00fac460276b70ff4d21e0d029a603f
 
 `apksigner verify --print-certs FILE.apk` shows it.
 
+## iPhone and iPad
+
+The code of the iPhone app, how to build it and what differs from Android are in [`ios/`](ios).
+
 ## Limits
 
 - No extensions, VPN, passkeys or web push.
