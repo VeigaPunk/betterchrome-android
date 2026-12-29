@@ -389,7 +389,13 @@ private struct InspectorView: UIViewRepresentable {
         func webView(_ w: WKWebView, didFinish _: WKNavigation!) {
             Task {
                 do {
-                    _ = try await w.callAsyncJavaScript("if (!globalThis.show) throw Error(problems.join(', ') || 'its script did not load'); \(call)", contentWorld: .page)
+                    _ = try await w.callAsyncJavaScript("""
+                        // WebKit may say that the page is done while its modules are still on their way.
+                        for (let i = 0; i < 100 && !globalThis.show && !problems.length; i++) await new Promise((r) => setTimeout(r, 50));
+                        if (!globalThis.show && !problems.length) await import('app://inspect/inspect.js');
+                        if (!globalThis.show) throw Error(problems.join(', ') || 'only ' + performance.getEntriesByType('resource').map((r) => r.name.split('/').pop()).join(' ') + ' arrived');
+                        \(call)
+                        """, contentWorld: .page)
                 } catch {
                     let why = (error as NSError).userInfo["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription
                     _ = try? await w.callAsyncJavaScript("document.getElementById('out').textContent = 'This could not be shown: ' + why", arguments: ["why": why], contentWorld: .page)
