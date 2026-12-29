@@ -378,7 +378,7 @@ private struct InspectorView: UIViewRepresentable {
         func webView(_: WKWebView, start task: WKURLSchemeTask) {
             guard let u = task.request.url, u.host == "inspect", !u.path.contains(".."), let root = Bundle.main.resourceURL,
                   let data = try? Data(contentsOf: root.appendingPathComponent("inspect" + u.path)) else { return task.didFailWithError(URLError(.fileDoesNotExist)) }
-            let headers = ["Content-Type": Files.types[u.pathExtension] ?? "application/octet-stream", "Content-Length": String(data.count)]
+            let headers = ["Content-Type": Files.types[u.pathExtension] ?? "application/octet-stream", "Content-Length": String(data.count), "Access-Control-Allow-Origin": "app://inspect"]
             task.didReceive(HTTPURLResponse(url: u, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers)!)
             task.didReceive(data)
             task.didFinish()
@@ -386,7 +386,22 @@ private struct InspectorView: UIViewRepresentable {
 
         func webView(_: WKWebView, stop _: WKURLSchemeTask) {}
         func webView(_: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy { action.request.url?.scheme == "app" ? .allow : .cancel }
-        func webView(_ w: WKWebView, didFinish _: WKNavigation!) { w.evaluateJavaScript(call) }
+        func webView(_ w: WKWebView, didFinish _: WKNavigation!) {
+            Task {
+                do {
+                    _ = try await w.callAsyncJavaScript("if (!globalThis.show) throw Error(problems.join(', ') || 'its script did not load'); \(call)", contentWorld: .page)
+                } catch {
+                    let why = (error as NSError).userInfo["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription
+                    _ = try? await w.callAsyncJavaScript("document.getElementById('out').textContent = 'This could not be shown: ' + why", arguments: ["why": why], contentWorld: .page)
+                }
+            }
+        }
+        /// Keeps what went wrong while the page was loading.
+        static let watch = WKUserScript(source: """
+            globalThis.problems = [];
+            addEventListener('error', (e) => problems.push(e.message || 'could not load ' + (e.target.src || e.target.href)), true);
+            addEventListener('securitypolicyviolation', (e) => problems.push(e.violatedDirective + ' stopped ' + e.blockedURI));
+            """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
     }
 
     func makeCoordinator() -> Files { Files(call) }
@@ -394,6 +409,7 @@ private struct InspectorView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let c = WKWebViewConfiguration()
         c.setURLSchemeHandler(context.coordinator, forURLScheme: "app")
+        c.userContentController.addUserScript(Files.watch)
         let w = WKWebView(frame: .zero, configuration: c)
         w.isOpaque = false
         w.backgroundColor = UIColor(Look.raised)
