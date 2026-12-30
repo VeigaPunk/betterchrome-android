@@ -86,7 +86,7 @@ final class Library: ObservableObject {
     /// The latest seen first.
     @Published private(set) var all: [Entry]
     private let file = Disk.home.appendingPathComponent("library.json")
-    private var saving = false
+    private var pending: Task<Void, Never>?
 
     init() { all = Disk.read([Entry].self, file) ?? [] }
 
@@ -151,12 +151,19 @@ final class Library: ObservableObject {
     }
 
     private func save() {
-        if saving { return }
-        saving = true
-        Task {
+        guard pending == nil else { return }
+        pending = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1))
-            saving = false
-            Disk.write(all, file)
+            guard let self, self.pending != nil else { return }
+            self.pending = nil
+            Disk.write(self.all, self.file)
         }
+    }
+
+    /// Writes now rather than after the pause, for when the app is going away.
+    func flush() {
+        pending?.cancel()
+        pending = nil
+        Disk.write(all, file)
     }
 }

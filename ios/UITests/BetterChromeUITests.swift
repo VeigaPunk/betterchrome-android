@@ -124,7 +124,7 @@ final class BetterChromeUITests: XCTestCase {
         shot("20-reader")
         button("Close").tap()
         menu("Inspect a font")
-        let text = app.otherElements["textpicker"]
+        let text = app.descendants(matching: .any)["textpicker"]
         XCTAssertTrue(text.waitForExistence(timeout: 10))
         text.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.27)).tap()
         shot("20-tapped")
@@ -135,7 +135,7 @@ final class BetterChromeUITests: XCTestCase {
         go(site)
         see("Hello from the fixture")
         menu("Pick a color")
-        let loupe = app.otherElements["loupe"]
+        let loupe = app.descendants(matching: .any)["loupe"]
         XCTAssertTrue(loupe.waitForExistence(timeout: 10))
         let block = app.webViews["page"].staticTexts.matching(NSPredicate(format: "label CONTAINS 'New window'")).firstMatch
         let from = block.exists ? block.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: 90)) : loupe.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))

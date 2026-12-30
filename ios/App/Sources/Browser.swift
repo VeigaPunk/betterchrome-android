@@ -179,6 +179,7 @@ final class Browser: NSObject, ObservableObject {
 
     func left() {
         keep()
+        library.flush()
         if !prefs.backgroundPlay { for t in tabs { t.page?.pauseAllMediaPlayback() } }
     }
 
