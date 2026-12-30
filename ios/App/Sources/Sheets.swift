@@ -234,7 +234,7 @@ private struct SettingsSheet: View {
                     Section("Search")
                     menu("Search engine", $prefs.engineKey, Engine.all.map { ($0.key, $0.name) })
                     Section("Privacy")
-                    Choice("Block trackers and ads", "", $prefs.shield)
+                    Choice("Block trackers and ads", "", $prefs.shield).onChange(of: prefs.shield) { for t in browser.tabs { t.updateShield() } }
                     Choice("HTTPS first", "Asks before opening a page without encryption", $prefs.httpsFirst)
                     Choice("Clean links", "Removes click and campaign identifiers", $prefs.cleanLinks)
                     Choice("Tell sites not to sell my data", "Sends Global Privacy Control. Applies to tabs opened from now on", $prefs.gpc)

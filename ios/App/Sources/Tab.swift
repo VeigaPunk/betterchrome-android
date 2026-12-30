@@ -97,15 +97,21 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         if let list = browser.shield.list, browser.prefs.shielded(Urls.site(Urls.host(url))) { content.add(list) }
     }
 
-    private func offerPlain() {
+    private func offerPlain(certificate: Bool = false) {
         guard let plain = upgradedFrom else { return }
         upgradedFrom = nil
-        notice = Notice(title: "No secure connection", detail: "\(Urls.display(plain)) did not answer over HTTPS. Without it, others on your network can read or change this page.",
+        let detail = certificate
+            ? "The certificate of \(Urls.display(plain)) can't be trusted. Without encryption, others on your network can read or change this page."
+            : "\(Urls.display(plain)) did not answer over HTTPS. Without it, others on your network can read or change this page."
+        notice = Notice(title: certificate ? "Connection stopped" : "No secure connection", detail: detail,
                         action: "Open without encryption") { [weak self] in
             self?.browser.plainHosts.insert(Urls.host(plain))
             self?.load(plain)
         }
     }
+
+    /// Applies the shield setting to a page that is already open, without loading a shed tab.
+    func updateShield() { protect(for: url) }
 
     /// Takes the configuration WebKit wants for a window that a page opened.
     @discardableResult
@@ -219,7 +225,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         let secure = (NSURLErrorClientCertificateRequired...NSURLErrorSecureConnectionFailed).contains(e.code)
         let offline = e.code == NSURLErrorNotConnectedToInternet
         // Going without encryption helps only when the site was reached.
-        if upgradedFrom != nil, !offline, e.code != NSURLErrorCannotFindHost { return offerPlain() }
+        if upgradedFrom != nil, !offline, e.code != NSURLErrorCannotFindHost, e.code != NSURLErrorDNSLookupFailed { return offerPlain(certificate: secure) }
         let failed = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL)?.absoluteString ?? url
         let host = Urls.display(failed), again = upgradedFrom ?? failed
         upgradedFrom = nil

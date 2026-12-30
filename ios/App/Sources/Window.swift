@@ -4,15 +4,13 @@ import WebKit
 
 /// The one window: a page, a single thin bar, and whatever is open on top of them.
 struct Window: View {
-    let phase: ScenePhase
     @EnvironmentObject private var browser: Browser
 
-    var body: some View { Front(tab: browser.active, phase: phase) }
+    var body: some View { Front(tab: browser.active) }
 }
 
 private struct Front: View {
     @ObservedObject var tab: Tab
-    let phase: ScenePhase
     @EnvironmentObject private var browser: Browser
     @EnvironmentObject private var prefs: Prefs
     @EnvironmentObject private var library: Library
@@ -31,6 +29,14 @@ private struct Front: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .topTrailing) {
+                if browser.pick != nil {
+                    Button("Cancel") { browser.pick = nil }
+                        .font(Look.mono(14)).foregroundStyle(Look.text).frame(minWidth: 72, minHeight: 48)
+                        .background(Look.raised, in: RoundedRectangle(cornerRadius: 8)).overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Look.muted))
+                        .padding(.trailing, 12).padding(.top, 8)
+                }
+            }
             if !prefs.barOnTop { Bar(tab: tab) }
         }
         .background(Look.ground.ignoresSafeArea())
@@ -38,10 +44,6 @@ private struct Front: View {
         .ignoresSafeArea(.keyboard)
         .overlay { if let text = browser.editing { Omnibox(text: text).transition(.opacity) } }
         .overlay(alignment: .bottom) { if let t = browser.toast { ToastView(toast: t) } }
-        .overlay {
-            // The app switcher keeps a picture of what is here.
-            if phase != .active, tab.isBurner, prefs.hideBurners { Look.ground.ignoresSafeArea().overlay { Mark() } }
-        }
         .background { Keys() }
         .sheet(item: browser.placing, onDismiss: { browser.closed() }) { p in
             Sheets(place: p).environmentObject(browser).environmentObject(prefs).environmentObject(library).environmentObject(shield).tint(Look.rose)
@@ -339,15 +341,30 @@ private struct Loupe: View {
                 c.stroke(Path(CGRect(x: left + CGFloat(half) * cell, y: top + CGFloat(half) * cell, width: cell, height: cell)), with: .color(.white), lineWidth: 2)
             }
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { at = $0.location }.onEnded { v in
-                guard let pixels else { return }
-                let (x, y) = pixels.place(v.location, in: g.size)
-                browser.pick = nil
-                browser.show(.color(pixels.color(x, y)))
-            })
+            .gesture(DragGesture(minimumDistance: 0).onChanged { at = $0.location }.onEnded { v in pick(v.location, in: g.size) })
             .overlay(alignment: .top) { Hint(text: pixels.map { q in let (x, y) = q.place(p, in: g.size); return q.hex(x, y) } ?? "This page can't be read") }
+            .accessibilityElement()
+            .accessibilityLabel(pixels.map { q in let (x, y) = q.place(p, in: g.size); return "Color \(q.hex(x, y)), double-tap to pick it" } ?? "This page can't be read")
+            .accessibilityHint("Drag with touch, or use the actions menu to move the point")
+            .accessibilityAction(.default) { pick(p, in: g.size) }
+            .accessibilityAction(named: "Move left") { nudge(-12, 0, in: g.size) }
+            .accessibilityAction(named: "Move right") { nudge(12, 0, in: g.size) }
+            .accessibilityAction(named: "Move up") { nudge(0, -12, in: g.size) }
+            .accessibilityAction(named: "Move down") { nudge(0, 12, in: g.size) }
+            .accessibilityIdentifier("loupe")
         }
-        .accessibilityElement().accessibilityLabel("Drag to a color, lift to pick it").accessibilityIdentifier("loupe")
+    }
+
+    private func pick(_ point: CGPoint, in size: CGSize) {
+        guard let pixels else { return }
+        let (x, y) = pixels.place(point, in: size)
+        browser.pick = nil
+        browser.show(.color(pixels.color(x, y)))
+    }
+
+    private func nudge(_ dx: CGFloat, _ dy: CGFloat, in size: CGSize) {
+        let p = at ?? CGPoint(x: size.width / 2, y: size.height / 2)
+        at = CGPoint(x: max(0, min(size.width, p.x + dx)), y: max(0, min(size.height, p.y + dy)))
     }
 
     /// The still's colors as sRGB bytes.
@@ -396,14 +413,29 @@ private struct Hint: View {
 
 /// Picks one point on the page.
 private struct TextPicker: View {
+    @State private var at: CGPoint?
     @EnvironmentObject private var browser: Browser
 
     var body: some View {
         GeometryReader { g in
+            let p = at ?? CGPoint(x: g.size.width / 2, y: g.size.height / 2)
             Color.black.opacity(0.001).contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onEnded { v in browser.font(at: v.location.x / max(1, g.size.width), v.location.y / max(1, g.size.height)) })
                 .overlay(alignment: .top) { Hint(text: "Tap any text") }
+                .accessibilityElement()
+                .accessibilityLabel("Inspect the text at this point")
+                .accessibilityHint("Double-tap to inspect, or use the actions menu to move the point")
+                .accessibilityAction(.default) { browser.font(at: p.x / max(1, g.size.width), p.y / max(1, g.size.height)) }
+                .accessibilityAction(named: "Move left") { nudge(-24, 0, in: g.size) }
+                .accessibilityAction(named: "Move right") { nudge(24, 0, in: g.size) }
+                .accessibilityAction(named: "Move up") { nudge(0, -24, in: g.size) }
+                .accessibilityAction(named: "Move down") { nudge(0, 24, in: g.size) }
+                .accessibilityIdentifier("textpicker")
         }
-        .accessibilityElement().accessibilityLabel("Tap the text to inspect").accessibilityIdentifier("textpicker")
+    }
+
+    private func nudge(_ dx: CGFloat, _ dy: CGFloat, in size: CGSize) {
+        let p = at ?? CGPoint(x: size.width / 2, y: size.height / 2)
+        at = CGPoint(x: max(0, min(size.width, p.x + dx)), y: max(0, min(size.height, p.y + dy)))
     }
 }
