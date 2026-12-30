@@ -1,0 +1,19 @@
+{
+  "tag": "v1.0.2",
+  "title": "BetterChrome 1.0.2",
+  "notes": "`betterchrome-browser-1.0.2.apk` is the Android version, for Android 10 or later. It installs over the version before and keeps your data.\n\n## Android\n\n- Forms are sent as the page meant them, never turned into a plain page visit by HTTPS-first or Clean links.\n- **Hide burner tabs** protects the tab on screen right away, and Back on the first page of a burner tab resets it.\n- The playback notification goes away by itself after a minute of silence, and pausing from it really pauses the page.\n- A damaged saved session no longer stops the browser from starting.\n- Saving pictures and files from a page no longer breaks them or freezes the screen.\n- The address bar stays quick with a long history.\n- Sheets, switches and tab counts read properly in TalkBack, and failed pages say in plain words what went wrong.\n\n## iPhone and iPad\n\n- Burner pages are covered in the app switcher.\n- Turning the tracker shield on or off reaches the pages that are already open.\n- The color and font pickers have a Cancel button and work with VoiceOver.\n- A certificate that cannot be trusted is called that, and bookmarks are saved the moment you leave the app.\n\n`betterchrome-1.0.2.ipa` is the iPhone and iPad version, for iOS 17.0 or later. Install it with SideStore, AltStore or Sideloadly, which sign it with your own Apple ID; with a free Apple ID it has to be refreshed every 7 days. It was tested on the iPhone simulator, not yet on a real iPhone.\n\nSHA-256:\n- `betterchrome-browser-1.0.2.apk`: `8e0b2f7c8b49be1222be8646ddacbb640f5e36cce8ae34c1465581950393a3f4`\n- `betterchrome-1.0.2.ipa`: `9f313f231dfbb367f4913c06b86fef8ff2bdb78c0202ddf1a3b4e23cccbfbcf3`\n",
+  "files": [
+    {
+      "name": "betterchrome-browser-1.0.2.apk",
+      "branch": "main",
+      "path": "download/betterchrome-browser-1.0.2.apk",
+      "sha256": "8e0b2f7c8b49be1222be8646ddacbb640f5e36cce8ae34c1465581950393a3f4"
+    }
+  ],
+  "ipa": {
+    "run": 52807966324,
+    "artifact": "betterchrome-ipa",
+    "name": "betterchrome-1.0.2.ipa",
+    "sha256": "9f313f231dfbb367f4913c06b86fef8ff2bdb78c0202ddf1a3b4e23cccbfbcf3"
+  }
+}
